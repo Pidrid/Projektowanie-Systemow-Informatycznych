@@ -31,8 +31,12 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
       DB_SCHEMA: client_schema
       SERVER_PORT: 8081
+      SEED_DATA_ENABLED: ${SEED_DATA_ENABLED:-true}
       JWT_SECRET: ${JWT_SECRET:-local-development-only-change-before-deploy-32characters}
       ORS_API_KEY: ${ORS_API_KEY:-}
+      PIZZERIA_LATITUDE: ${PIZZERIA_LATITUDE:-}
+      PIZZERIA_LONGITUDE: ${PIZZERIA_LONGITUDE:-}
+      KITCHEN_SERVICE_URL: http://kitchen-service:8082
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
     ports:
       - "8081:8081"

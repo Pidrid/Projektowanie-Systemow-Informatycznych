@@ -16,10 +16,15 @@ The course grades requirements/business models (F1), architecture (F2), and impl
 ## Architecture
 
 - `frontend/`: Angular 22 SPA with Tailwind CSS, served as a production build on port 4200.
-- `backend/client-service/`: Java 25 / Spring Boot 3 service on port 8081 for customer, menu, cart, discount, account, and address concerns; its Hibernate default schema is `client_schema`.
+- `backend/client-service/`: Java 25 / Spring Boot 3 service on port 8081 for customer accounts, menu, cart, discounts, addresses, delivery estimates, and order submission; its Hibernate default schema is `client_schema`.
 - `backend/kitchen-service/`: Java 25 / Spring Boot 3 service on port 8082 for kitchen queue, oven load, dispatch, delivery, and live status concerns; its Hibernate default schema is `kitchen_schema`.
 - `postgres-db`: PostgreSQL 18 with one database and two schemas on port 5432, persisted in the `postgres_data` volume.
-- Service-to-service order exchange uses REST; status updates use SSE; route/geocoding integration is planned against OpenStreetMap/OpenRouteService. Each backend currently exposes only the Actuator health endpoint while domain APIs are implemented in later work.
+- The client API uses REST; the order gateway calls the kitchen queue-estimate and order endpoints, while status updates are planned over SSE. Address geocoding uses OpenStreetMap Nominatim and road distance/time uses OpenRouteService.
+- The client order flow expects `GET /api/kitchen/queue/estimate`, `POST /api/kitchen/orders`, and `GET /api/kitchen/orders`; end-to-end order processing remains dependent on implementing that contract in `kitchen-service`.
+- Menu endpoint: `GET /api/client/menu?category=PIZZA&available=true`; pizza configuration and cart validation are `POST /api/client/menu/configurations` and `POST /api/client/cart/validate`. Staff availability updates require a cook or dispatcher JWT.
+- Authentication endpoints are `POST /api/client/auth/register` and `/login`; customer addresses and delegated order history are under `/api/client/addresses` and `/api/client/orders`.
+- Local Compose seeds demo users (`customer`, `cook`, `dispatcher`, `courier`) with the shared test password `PizzaFlow!<Role>2026` (replace `<Role>` with the role name in title case). Seeding is disabled by default outside Compose; disable `SEED_DATA_ENABLED` in production.
+- Pizza size and dough surcharges are configurable in `application.yml`; the current defaults are SMALL −3 PLN, MEDIUM 0 PLN, LARGE +6 PLN, and THICK +3 PLN. A coupon's minimum is checked against the pre-discount subtotal, while the delivery minimum is checked against the post-discount subtotal.
 
 The course asks for at least three architecture views, at least two integration mechanisms, a runnable implementation, and a test of at least one non-functional requirement. The architecture document describes functional, deployment, and information views; REST, SSE, and the external map API provide integration paths.
 
@@ -31,7 +36,7 @@ The course asks for at least three architecture views, at least two integration 
 - RB-04's wording about dividing pizzas by oven loads needs a precise formula: `ceil(activePizzas / 4) * 8 minutes`; decide whether the new order is included in `activePizzas`.
 - WF-09 allows `1..N` deliveries per route, RB-08 gives an example limit of 2–3, and Etap II uses 1–3. The implementation should confirm a fixed/configurable cap (the Etap II diagram suggests three) and keep deliveries in one zone.
 - RB-01 overlaps at exactly 3 km and 6 km. The zones above use `(0, 3]`, `(3, 6]`, and `(6, 10]` km.
-- Etap II proposes falling back to Zone 1 when the map API fails. That can misprice a delivery or accept an address beyond the 10 km limit; fail safely or require a verified/manual estimate rather than silently accepting a default zone.
+- Etap II proposes falling back to Zone 1 when the map API fails. The client currently uses the configured fallback zone and clearly flags orders for manual address confirmation; confirm whether production should instead block those orders to avoid mispricing or accepting addresses beyond 10 km.
 - The documents use “OpenStreetMap” and “OpenRouteService” loosely for geocoding and route time. Confirm the exact providers/endpoints and required API key before implementing the integration.
 
 ## Run with Docker Compose
@@ -45,7 +50,7 @@ docker compose up --build
 
 Open `http://localhost:4200`; backend health endpoints are at `http://localhost:8081/actuator/health` and `http://localhost:8082/actuator/health`. On first startup, PostgreSQL creates both schemas from `database/init/01-create-schemas.sql`. Initialization scripts run only when the database volume is first created.
 
-`.env.example` documents local environment variables. Compose defaults are for local development only; set real database credentials and a strong shared `JWT_SECRET` before deploying. Do not commit `.env`.
+`.env.example` documents local environment variables, including the pizzeria coordinates required for route estimates. Compose defaults and demo accounts are for local development only; set real database credentials and a strong shared `JWT_SECRET` before deploying. Do not commit `.env`.
 
 ## Build and test locally
 
@@ -58,4 +63,4 @@ npm ci
 npm run build
 ```
 
-The backend tests use H2 and exercise each service's health endpoint. The frontend build emits static production assets; the Docker image serves those assets on port 4200.
+The client-service tests use H2 and cover authentication, role checks, menu caching/pricing, coupon and minimum-order rules, delivery fallback, CORS, and the kitchen-service order contract. The frontend build emits static production assets; the Docker image serves those assets on port 4200.
