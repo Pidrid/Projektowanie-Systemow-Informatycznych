@@ -1,0 +1,2 @@
+CREATE SCHEMA IF NOT EXISTS client_schema;
+CREATE SCHEMA IF NOT EXISTS kitchen_schema;

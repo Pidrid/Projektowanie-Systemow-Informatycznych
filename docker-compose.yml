@@ -1,0 +1,83 @@
+name: pizzaflow
+
+services:
+  postgres-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pizzaflow_db}
+      POSTGRES_USER: ${POSTGRES_USER:-pizzaflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - pizzaflow-net
+
+  client-service:
+    build:
+      context: ./backend
+      dockerfile: client-service/Dockerfile
+    environment:
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres-db:5432/pizzaflow_db}
+      DB_USERNAME: ${POSTGRES_USER:-pizzaflow}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      DB_SCHEMA: client_schema
+      SERVER_PORT: 8081
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-change-before-deploy-32characters}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - pizzaflow-net
+
+  kitchen-service:
+    build:
+      context: ./backend
+      dockerfile: kitchen-service/Dockerfile
+    environment:
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres-db:5432/pizzaflow_db}
+      DB_USERNAME: ${POSTGRES_USER:-pizzaflow}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      DB_SCHEMA: kitchen_schema
+      SERVER_PORT: 8082
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-change-before-deploy-32characters}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - pizzaflow-net
+
+  frontend-app:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+    ports:
+      - "4200:4200"
+    networks:
+      - pizzaflow-net
+
+volumes:
+  postgres_data:
+
+networks:
+  pizzaflow-net:
+    name: pizzaflow-net
+    driver: bridge
