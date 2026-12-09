@@ -3,3 +3,7 @@ spring:
     url: jdbc:h2:mem:client_test;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS client_schema
     username: sa
     password:
+
+app:
+  seed:
+    enabled: true

@@ -25,3 +25,33 @@ management:
     health:
       probes:
         enabled: true
+
+app:
+  seed:
+    enabled: ${SEED_DATA_ENABLED:false}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:local-development-only-change-before-deploy-32characters}
+      expiration: ${JWT_EXPIRATION:PT12H}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  maps:
+    nominatim-base-url: ${NOMINATIM_BASE_URL:https://nominatim.openstreetmap.org}
+    ors-base-url: ${ORS_BASE_URL:https://api.openrouteservice.org}
+    ors-api-key: ${ORS_API_KEY:}
+    origin-latitude: ${PIZZERIA_LATITUDE:}
+    origin-longitude: ${PIZZERIA_LONGITUDE:}
+  delivery:
+    fallback-zone-code: ${DELIVERY_FALLBACK_ZONE:1}
+    postal-code-zones: {}
+  kitchen:
+    base-url: ${KITCHEN_SERVICE_URL:http://localhost:8082}
+  pricing:
+    size-surcharges:
+      SMALL: -3.00
+      MEDIUM: 0.00
+      LARGE: 6.00
+    dough-surcharges:
+      THIN: 0.00
+      CLASSIC: 0.00
+      THICK: 3.00
