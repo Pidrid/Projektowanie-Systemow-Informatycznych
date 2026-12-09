@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: client-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pizzaflow_db}
+    username: ${DB_USERNAME:pizzaflow}
+    password: ${DB_PASSWORD:local-development-only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        default_schema: ${DB_SCHEMA:client_schema}
+
+server:
+  port: ${SERVER_PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
