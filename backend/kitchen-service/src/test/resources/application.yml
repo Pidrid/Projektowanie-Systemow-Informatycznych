@@ -12,3 +12,16 @@ app:
       secret: local-development-only-change-before-deploy-32characters
   cors:
     allowed-origin: http://localhost:4200
+  client-service:
+    base-url: http://localhost:8081
+  maps:
+    ors-base-url: https://api.openrouteservice.org
+    ors-api-key: ""
+    origin-latitude: ""
+    origin-longitude: ""
+  kitchen:
+    oven-capacity: 4
+    bake-cycle-minutes: 8
+    packing-minutes: 2
+    max-orders-per-delivery: 3
+    fallback-route-minutes: 12
