@@ -44,7 +44,7 @@ public class KitchenOrder {
     @Column(name = "customer_email", length = 160)
     private String customerEmail;
 
-    @Column(name = "customer_phone", nullable = false, length = 32)
+    @Column(name = "customer_phone", length = 32)
     private String customerPhone;
 
     @Column(name = "delivery_street", nullable = false, length = 160)

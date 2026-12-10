@@ -88,7 +88,7 @@ public class CustomerOrderService {
                 customer == null ? null : customer.getId(),
                 customer == null ? request.customerName().trim() : customer.getFullName(),
                 customer == null ? normalize(request.customerEmail()) : customer.getEmail(),
-                customer == null ? request.customerPhone().trim() : customer.getPhone(),
+                customer == null ? request.customerPhone().trim() : (customer.getPhone() != null ? customer.getPhone() : normalize(request.customerPhone())),
                 deliveryAddress,
                 delivery.zoneCode(),
                 delivery.distanceKm(),

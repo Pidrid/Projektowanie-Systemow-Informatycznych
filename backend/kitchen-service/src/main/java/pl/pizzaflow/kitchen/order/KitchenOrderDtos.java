@@ -23,7 +23,7 @@ public final class KitchenOrderDtos {
             Long customerId,
             @NotBlank String customerName,
             String customerEmail,
-            @NotBlank String customerPhone,
+            String customerPhone,
             @NotNull @Valid DeliveryAddress deliveryAddress,
             @Min(1) int deliveryZoneCode,
             BigDecimal distanceKm,

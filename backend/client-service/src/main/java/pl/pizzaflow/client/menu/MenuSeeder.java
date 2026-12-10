@@ -94,22 +94,22 @@ public class MenuSeeder implements ApplicationRunner {
     }
 
     private void seedAccounts() {
-        seedAccount("customer", "customer@pizzaflow.local", "Customer Test", UserRole.CUSTOMER,
+        seedAccount("customer", "customer@pizzaflow.local", "Customer Test", "500100200", UserRole.CUSTOMER,
                 "PizzaFlow!Customer2026");
-        seedAccount("cook", "cook@pizzaflow.local", "Cook Test", UserRole.COOK,
+        seedAccount("cook", "cook@pizzaflow.local", "Cook Test", null, UserRole.COOK,
                 "PizzaFlow!Cook2026");
-        seedAccount("dispatcher", "dispatcher@pizzaflow.local", "Dispatcher Test", UserRole.DISPATCHER,
+        seedAccount("dispatcher", "dispatcher@pizzaflow.local", "Dispatcher Test", null, UserRole.DISPATCHER,
                 "PizzaFlow!Dispatcher2026");
-        seedAccount("courier", "courier@pizzaflow.local", "Courier Test", UserRole.COURIER,
+        seedAccount("courier", "courier@pizzaflow.local", "Courier Test", "500400300", UserRole.COURIER,
                 "PizzaFlow!Courier2026");
     }
 
-    private void seedAccount(String login, String email, String name, UserRole role, String rawPassword) {
+    private void seedAccount(String login, String email, String name, String phone, UserRole role, String rawPassword) {
         if (accountRepository.existsByLoginIgnoreCase(login) || userRepository.existsByEmailIgnoreCase(email)) {
             return;
         }
 
-        User user = new User(name, email, null);
+        User user = new User(name, email, phone);
         new Account(login, passwordEncoder.encode(rawPassword), role, true, user);
         userRepository.save(user);
     }

@@ -93,7 +93,7 @@ public class KitchenOrderService {
                 request.customerId(),
                 request.customerName().trim(),
                 normalize(request.customerEmail()),
-                request.customerPhone().trim(),
+                normalize(request.customerPhone()),
                 request.deliveryAddress().street().trim(),
                 request.deliveryAddress().houseNumber().trim(),
                 normalize(request.deliveryAddress().apartmentNumber()),
