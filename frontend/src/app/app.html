@@ -1,55 +1,152 @@
-<main class="min-h-screen bg-[#f7f5ef] text-slate-900">
-  <header class="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
-    <a class="flex items-center gap-3 font-bold tracking-tight" href="/" aria-label="PizzaFlow - strona główna">
-      <span class="grid size-11 place-items-center rounded-2xl bg-[#e95c35] text-xl text-white">P</span>
-      <span class="text-xl">PizzaFlow</span>
-    </a>
-    <span class="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold tracking-[0.16em] text-slate-600">
-      SYSTEM OBSŁUGI PIZZERII
-    </span>
+<div class="min-h-screen overflow-x-hidden bg-[#f7f5ef] text-slate-900 flex flex-col">
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-[#f7f5ef]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-10">
+      <a
+        routerLink="/"
+        (click)="closeMobileMenu()"
+        class="flex items-center gap-3 font-bold tracking-tight"
+        aria-label="PizzaFlow - strona główna"
+      >
+        <span class="grid size-10 place-items-center rounded-xl bg-[#e95c35] text-lg text-white shadow-sm">P</span>
+        <span class="text-lg sm:text-xl">PizzaFlow</span>
+      </a>
+
+      <nav class="hidden items-center gap-2 md:flex" aria-label="Nawigacja główna">
+        <a
+          routerLink="/"
+          routerLinkActive="bg-white text-[#c44727] shadow-sm"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-white/80"
+        >
+          Menu
+        </a>
+        <a
+          routerLink="/cart"
+          routerLinkActive="bg-white text-[#c44727] shadow-sm"
+          class="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-white/80"
+        >
+          <span>Koszyk</span>
+          @if (cartService.totalItems() > 0) {
+            <span class="rounded-full bg-[#e95c35] px-2 py-0.5 text-xs font-semibold text-white">
+              {{ cartService.totalItems() }}
+            </span>
+          }
+        </a>
+
+        @if (authService.role() === 'CUSTOMER') {
+          <a
+            routerLink="/orders"
+            routerLinkActive="bg-white text-[#c44727] shadow-sm"
+            class="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-white/80"
+          >
+            Moje zamówienia
+          </a>
+        }
+
+        @if (staffRoute(); as route) {
+          <a
+            [routerLink]="route"
+            routerLinkActive="bg-[#193329] text-white shadow-sm"
+            class="rounded-full bg-emerald-900/10 px-4 py-2 text-sm font-semibold text-[#193329] transition hover:bg-[#193329] hover:text-white"
+          >
+            Panel pracownika
+          </a>
+        }
+
+        @if (authService.isAuthenticated()) {
+          <span class="ml-2 text-xs font-medium text-slate-500">
+            {{ authService.fullName() }} ({{ authService.role() }})
+          </span>
+          <button
+            type="button"
+            (click)="logout()"
+            class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+          >
+            Wyloguj
+          </button>
+        } @else {
+          <a
+            routerLink="/login"
+            routerLinkActive="bg-slate-900 text-white"
+            class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-900 hover:text-white"
+          >
+            Zaloguj
+          </a>
+        }
+      </nav>
+
+      <div class="flex items-center gap-2 md:hidden">
+        <a
+          routerLink="/cart"
+          (click)="closeMobileMenu()"
+          class="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 shadow-sm"
+        >
+          <span>Koszyk</span>
+          @if (cartService.totalItems() > 0) {
+            <span class="rounded-full bg-[#e95c35] px-1.5 py-0.5 text-xs text-white">
+              {{ cartService.totalItems() }}
+            </span>
+          }
+        </a>
+        <button
+          type="button"
+          (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          aria-label="Otwórz menu nawigacji"
+          class="rounded-xl border border-slate-300 bg-white p-2 text-slate-700"
+        >
+          <span class="block h-0.5 w-5 bg-current"></span>
+          <span class="mt-1 block h-0.5 w-5 bg-current"></span>
+          <span class="mt-1 block h-0.5 w-5 bg-current"></span>
+        </button>
+      </div>
+    </div>
+
+    @if (mobileMenuOpen()) {
+      <div class="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div class="flex flex-col gap-2">
+          <a routerLink="/" (click)="closeMobileMenu()" class="rounded-xl px-3 py-2 text-sm font-medium hover:bg-slate-100">
+            Menu
+          </a>
+          <a routerLink="/cart" (click)="closeMobileMenu()" class="rounded-xl px-3 py-2 text-sm font-medium hover:bg-slate-100">
+            Koszyk ({{ cartService.totalItems() }})
+          </a>
+          @if (authService.role() === 'CUSTOMER') {
+            <a routerLink="/orders" (click)="closeMobileMenu()" class="rounded-xl px-3 py-2 text-sm font-medium hover:bg-slate-100">
+              Moje zamówienia
+            </a>
+          }
+          @if (staffRoute(); as route) {
+            <a [routerLink]="route" (click)="closeMobileMenu()" class="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-[#193329]">
+              Panel pracownika
+            </a>
+          }
+          @if (authService.isAuthenticated()) {
+            <button
+              type="button"
+              (click)="logout()"
+              class="rounded-xl border border-slate-200 px-3 py-2 text-left text-sm font-medium text-rose-700"
+            >
+              Wyloguj ({{ authService.fullName() }})
+            </button>
+          } @else {
+            <a routerLink="/login" (click)="closeMobileMenu()" class="rounded-xl bg-slate-900 px-3 py-2 text-center text-sm font-medium text-white">
+              Zaloguj / Rejestracja
+            </a>
+          }
+        </div>
+      </div>
+    }
   </header>
 
-  <section class="mx-auto grid max-w-7xl gap-12 px-6 pb-16 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:px-10 lg:pb-24 lg:pt-16">
-    <div>
-      <p class="mb-5 text-sm font-bold uppercase tracking-[0.2em] text-[#c44727]">Od zamówienia do dostawy</p>
-      <h1 class="max-w-3xl text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-        Dobra pizza.<br />
-        <span class="text-[#c44727]">Sprawny przepływ.</span>
-      </h1>
-      <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-        Jedno miejsce do zamawiania online, koordynacji pracy kuchni i planowania dostaw.
-      </p>
-      <div class="mt-9 flex flex-wrap gap-3 text-sm font-medium text-slate-700">
-        <span class="rounded-full bg-white px-4 py-2 shadow-sm">Menu i koszyk</span>
-        <span class="rounded-full bg-white px-4 py-2 shadow-sm">Kolejka kuchni</span>
-        <span class="rounded-full bg-white px-4 py-2 shadow-sm">Dostawa na żywo</span>
-      </div>
-    </div>
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-10">
+    <router-outlet />
+  </main>
 
-    <div class="rounded-[2rem] bg-[#193329] p-7 text-white shadow-xl shadow-emerald-950/10 sm:p-10">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-200">Dwa moduły, wspólny cel</p>
-      <div class="mt-7 grid gap-4">
-        <article class="rounded-2xl border border-white/10 bg-white/5 p-5">
-          <p class="text-sm font-semibold text-emerald-200">01 / STREFA KLIENTA</p>
-          <h2 class="mt-2 text-xl font-semibold">Wybierz. Skonfiguruj. Zamów.</h2>
-          <p class="mt-2 leading-6 text-slate-300">Menu, dodatki, koszyk, kupony i sprawdzenie dostawy.</p>
-        </article>
-        <article class="rounded-2xl border border-white/10 bg-white/5 p-5">
-          <p class="text-sm font-semibold text-emerald-200">02 / KUCHNIA I DOSTAWY</p>
-          <h2 class="mt-2 text-xl font-semibold">Przygotuj. Przydziel. Dostarcz.</h2>
-          <p class="mt-2 leading-6 text-slate-300">Kolejka zamówień, dyspozytornia i panel kuriera.</p>
-        </article>
-      </div>
-      <p class="mt-6 text-sm text-slate-400">
-        Szkielet aplikacji jest gotowy. Kolejny etap doda widoki i przepływy zamówień.
-      </p>
+  <footer class="border-t border-slate-200 bg-white/60">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+      <span>PizzaFlow · System obsługi pizzerii</span>
+      <span>Angular · Spring Boot · PostgreSQL</span>
     </div>
-  </section>
-
-  <footer class="mx-auto flex max-w-7xl flex-col gap-2 border-t border-slate-200 px-6 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-10">
-    <span>PizzaFlow · projekt systemu informatycznego</span>
-    <span>Angular · Spring Boot · PostgreSQL</span>
   </footer>
-
-  <router-outlet />
-</main>
+</div>
