@@ -3,3 +3,12 @@ spring:
     url: jdbc:h2:mem:kitchen_test;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS kitchen_schema
     username: sa
     password:
+
+app:
+  seed:
+    enabled: true
+  security:
+    jwt:
+      secret: local-development-only-change-before-deploy-32characters
+  cors:
+    allowed-origin: http://localhost:4200

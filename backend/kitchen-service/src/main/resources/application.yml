@@ -25,3 +25,25 @@ management:
     health:
       probes:
         enabled: true
+
+app:
+  seed:
+    enabled: ${SEED_DATA_ENABLED:false}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:local-development-only-change-before-deploy-32characters}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  client-service:
+    base-url: ${CLIENT_SERVICE_URL:http://localhost:8081}
+  maps:
+    ors-base-url: ${ORS_BASE_URL:https://api.openrouteservice.org}
+    ors-api-key: ${ORS_API_KEY:}
+    origin-latitude: ${PIZZERIA_LATITUDE:}
+    origin-longitude: ${PIZZERIA_LONGITUDE:}
+  kitchen:
+    oven-capacity: ${KITCHEN_OVEN_CAPACITY:4}
+    bake-cycle-minutes: ${KITCHEN_BAKE_CYCLE_MINUTES:8}
+    packing-minutes: ${KITCHEN_PACKING_MINUTES:2}
+    max-orders-per-delivery: ${KITCHEN_MAX_ORDERS_PER_DELIVERY:3}
+    fallback-route-minutes: ${KITCHEN_FALLBACK_ROUTE_MINUTES:12}
