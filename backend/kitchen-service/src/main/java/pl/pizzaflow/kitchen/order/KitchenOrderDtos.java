@@ -66,7 +66,8 @@ public final class KitchenOrderDtos {
             Long orderId,
             String orderNumber,
             String status,
-            Integer estimatedDeliveryMinutes) {
+            Integer estimatedDeliveryMinutes,
+            String trackingToken) {
     }
 
     public record OrderHistoryItem(
@@ -93,7 +94,8 @@ public final class KitchenOrderDtos {
             String orderNumber,
             String status,
             int estimatedDeliveryMinutes,
-            Instant updatedAt) {
+            Instant updatedAt,
+            String trackingToken) {
 
         public static OrderStatusResponse from(KitchenOrder order) {
             return new OrderStatusResponse(
@@ -101,7 +103,8 @@ public final class KitchenOrderDtos {
                     order.getOrderNumber(),
                     order.getStatus().name(),
                     order.getEstimatedDeliveryMinutes(),
-                    order.getUpdatedAt());
+                    order.getUpdatedAt(),
+                    order.getTrackingToken());
         }
     }
 }

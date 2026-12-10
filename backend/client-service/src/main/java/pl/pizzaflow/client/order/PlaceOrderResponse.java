@@ -10,5 +10,19 @@ public record PlaceOrderResponse(
         BigDecimal total,
         int deliveryZoneCode,
         boolean fallbackEstimate,
-        String message) {
+        String message,
+        String trackingToken) {
+
+    public PlaceOrderResponse(
+            String orderNumber,
+            Long orderId,
+            String status,
+            int estimatedDeliveryMinutes,
+            BigDecimal total,
+            int deliveryZoneCode,
+            boolean fallbackEstimate,
+            String message) {
+        this(orderNumber, orderId, status, estimatedDeliveryMinutes, total, deliveryZoneCode, fallbackEstimate, message,
+                null);
+    }
 }

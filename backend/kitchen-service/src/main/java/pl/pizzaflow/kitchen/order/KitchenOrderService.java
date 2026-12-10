@@ -158,7 +158,8 @@ public class KitchenOrderService {
                 saved.getId(),
                 saved.getOrderNumber(),
                 saved.getStatus().name(),
-                saved.getEstimatedDeliveryMinutes());
+                saved.getEstimatedDeliveryMinutes(),
+                saved.getTrackingToken());
     }
 
     @Transactional(readOnly = true)

@@ -155,6 +155,15 @@ public class KitchenServiceClient {
             Long orderId,
             String orderNumber,
             String status,
-            Integer estimatedDeliveryMinutes) {
+            Integer estimatedDeliveryMinutes,
+            String trackingToken) {
+
+        public KitchenOrderResponse(
+                Long orderId,
+                String orderNumber,
+                String status,
+                Integer estimatedDeliveryMinutes) {
+            this(orderId, orderNumber, status, estimatedDeliveryMinutes, null);
+        }
     }
 }

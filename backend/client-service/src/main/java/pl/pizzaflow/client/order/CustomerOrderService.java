@@ -122,7 +122,8 @@ public class CustomerOrderService {
                 cart.total(),
                 delivery.zoneCode(),
                 delivery.fallbackUsed(),
-                message);
+                message,
+                order.trackingToken());
     }
 
     public List<OrderHistoryItem> getOrderHistory(Long customerId, String callerToken) {
