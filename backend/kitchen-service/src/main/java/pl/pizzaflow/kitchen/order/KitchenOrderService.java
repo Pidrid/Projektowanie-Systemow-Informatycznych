@@ -85,7 +85,7 @@ public class KitchenOrderService {
         int waitingMinutes = ovenLoadCalculator.calculateWaitingMinutes(queueState, activeOnlinePizzas, orderPizzaCount);
         int estimatedDeliveryMinutes = waitingMinutes + request.routeMinutes();
 
-        String temporaryOrderNumber = "TMP-" + UUID.randomUUID();
+        String temporaryOrderNumber = "TMP-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24);
         String trackingToken = UUID.randomUUID().toString();
 
         KitchenOrder order = new KitchenOrder(
